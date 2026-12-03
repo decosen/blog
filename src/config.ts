@@ -77,8 +77,9 @@ export const themeConfig: ThemeConfig = {
 
   // COMMENT SETTINGS >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> START
   comment: {
-    // enable comment system
-    enabled: true, // true | false
+    // Site comments are paused while Waline's UserList XSS remains unresolved upstream.
+    // https://github.com/advisories/GHSA-7w94-hxwm-gg99
+    enabled: false,
     // giscus
     // https://giscus.app/
     giscus: {
