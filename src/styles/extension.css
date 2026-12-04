@@ -162,6 +162,26 @@ lite-youtube > .lty-playbtn {
 .twitter-tweet {
   --at-apply: 'mx-auto';
 }
+.heti .tweet-embed {
+  position: relative;
+  max-inline-size: 550px;
+  min-block-size: 10rem;
+  margin-inline: auto;
+}
+.heti .tweet-embed-fallback {
+  --at-apply: 'uno-round-border border-secondary/15 bg-background c-secondary';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.tweet-embed[data-tweet-rendered] > .tweet-embed-fallback:not(:focus-within) {
+  display: none;
+}
 .codepen-embed {
   --at-apply: 'aspect-video min-h-75 w-full';
 }

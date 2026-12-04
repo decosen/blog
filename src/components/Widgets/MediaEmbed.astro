@@ -54,6 +54,7 @@ interface TweetWidgets {
 
 const xWindow = window as Window & { twttr?: { widgets?: TweetWidgets } }
 let tweetWidgetsPromise: Promise<TweetWidgets> | undefined
+let stopWatchingTweetFrames: (() => void) | undefined
 
 function loadTweetWidgets() {
   tweetWidgetsPromise ??= new Promise<TweetWidgets>((resolve, reject) => {
@@ -88,6 +89,48 @@ function loadTweetWidgets() {
   return tweetWidgetsPromise
 }
 
+function watchTweetFrames(container: HTMLElement) {
+  const pending = new Set(container.querySelectorAll('.tweet-embed:not([data-tweet-rendered])'))
+  if (pending.size === 0) {
+    return
+  }
+
+  const sizes = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      const figure = target.closest('.tweet-embed')
+      if (figure && contentRect.width > 1 && contentRect.height > 1) {
+        figure.setAttribute('data-tweet-rendered', '')
+        pending.delete(figure)
+        sizes.unobserve(target)
+      }
+    }
+    if (pending.size === 0) {
+      stop()
+    }
+  })
+
+  function observeFrames() {
+    for (const figure of pending) {
+      const frame = figure.querySelector('iframe')
+      if (frame) {
+        sizes.observe(frame)
+      }
+    }
+  }
+
+  const frames = new MutationObserver(observeFrames)
+  function stop() {
+    frames.disconnect()
+    sizes.disconnect()
+    if (stopWatchingTweetFrames === stop) {
+      stopWatchingTweetFrames = undefined
+    }
+  }
+  frames.observe(container, { childList: true, subtree: true })
+  observeFrames()
+  return stop
+}
+
 // Initialize X embeds in the current article after an Astro page swap.
 async function setupTweetEmbeds() {
   const container = document.getElementById('post-content') ?? document.querySelector('main')
@@ -100,6 +143,9 @@ async function setupTweetEmbeds() {
     tweet.setAttribute('data-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light')
   })
 
+  stopWatchingTweetFrames?.()
+  const stop = watchTweetFrames(container)
+  stopWatchingTweetFrames = stop
   try {
     const widgets = await loadTweetWidgets()
     if (container.isConnected) {
@@ -107,6 +153,7 @@ async function setupTweetEmbeds() {
     }
   }
   catch (error) {
+    stop?.()
     console.warn('[MediaEmbed] Failed to load X widgets:', error)
   }
 }
@@ -167,6 +214,7 @@ function handleGalleryWheel(e: WheelEvent) {
 }
 
 document.addEventListener('astro:page-load', setupMediaEmbeds)
+document.addEventListener('astro:before-swap', () => stopWatchingTweetFrames?.())
 document.addEventListener('theme-changed', updateMermaidTheme)
 document.addEventListener('wheel', handleGalleryWheel, { passive: false })
 </script>

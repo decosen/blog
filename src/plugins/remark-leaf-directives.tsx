@@ -140,19 +140,32 @@ const embedHandlers: Record<string, ((node: LeafDirective) => JSX.Element | fals
 
   // Tweet Card
   tweet: (node) => {
-    const url = node.attributes?.url ?? ''
-    if (!url) {
-      console.warn('Missing Tweet URL')
+    const input = node.attributes?.url ?? ''
+    const url = URL.parse(input)
+    if (
+      !url ||
+      !/^https?:$/.test(url.protocol) ||
+      url.username ||
+      url.password ||
+      url.port ||
+      !/^(?:(?:www|mobile)\.)?(?:x|twitter)\.com$/.test(url.hostname)
+    ) {
+      console.warn(`Invalid Tweet URL: "${input}"`)
       return false
     }
 
-    const tweetUrl = url.replace(/(\w+:\/\/)?x\.com\//g, '$1twitter.com/')
+    url.protocol = 'https:'
+    url.hostname = 'twitter.com'
+    const displayPath = `x.com${url.pathname}`
 
     return (
-      <figure>
+      <figure class="tweet-embed">
         <blockquote class="twitter-tweet" data-dnt="true">
-          <a href={tweetUrl}></a>
+          <a href={url.href}></a>
         </blockquote>
+        <figcaption class="tweet-embed-fallback">
+          <a href={url.href}>{displayPath}</a>
+        </figcaption>
       </figure>
     )
   },
