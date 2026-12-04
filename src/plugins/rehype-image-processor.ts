@@ -1,20 +1,23 @@
+import type { RehypePlugin } from '@astrojs/markdown-remark'
+import type { Element } from 'hast'
 import { visit } from 'unist-util-visit'
 
-function createFigure(imgNode, isInGallery = false) {
-  const altText = imgNode.properties?.alt
-  const shouldSkipCaption = !altText || altText.startsWith('_')
+function createFigure(imgNode: Element, isInGallery = false): Element {
+  const altText = imgNode.properties.alt
+  const caption = typeof altText === 'string' && !altText.startsWith('_') ? altText : ''
+  const shouldSkipCaption = !caption
   if (shouldSkipCaption && !isInGallery) {
     return imgNode
   }
 
-  const children = [imgNode]
+  const children: Element['children'] = [imgNode]
 
   if (!shouldSkipCaption) {
     children.push({
       type: 'element',
       tagName: 'figcaption',
       properties: {},
-      children: [{ type: 'text', value: altText }],
+      children: [{ type: 'text', value: caption }],
     })
   }
 
@@ -26,18 +29,18 @@ function createFigure(imgNode, isInGallery = false) {
   }
 }
 
-export function rehypeImageProcessor() {
+export const rehypeImageProcessor: RehypePlugin<[]> = () => {
   return (tree) => {
     visit(tree, 'element', (node, index, parent) => {
       // Skip non-paragraph elements, empty paragraphs, and orphaned nodes
-      if (node.tagName !== 'p' || !node.children || node.children.length === 0 || !parent) {
+      if (node.tagName !== 'p' || node.children.length === 0 || !parent || index === undefined) {
         return
       }
 
       // Collect images from paragraph
-      const imgNodes = []
+      const imgNodes: Element[] = []
       for (const child of node.children) {
-        if (child.tagName === 'img') {
+        if (child.type === 'element' && child.tagName === 'img') {
           imgNodes.push(child)
         }
         else if (child.type !== 'text' || child.value.trim() !== '') {
@@ -49,7 +52,9 @@ export function rehypeImageProcessor() {
         return
       }
 
-      const isInGallery = parent?.properties?.className?.includes('gallery-container')
+      const className = parent.type === 'element' ? parent.properties.className : undefined
+      const isInGallery = (typeof className === 'string' || Array.isArray(className))
+        && className.includes('gallery-container')
 
       // Gallery container: convert images to figures
       if (isInGallery) {

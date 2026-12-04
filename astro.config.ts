@@ -13,12 +13,12 @@ import UnoCSS from 'unocss/astro'
 import { base, defaultLocale, themeConfig } from './src/config'
 import { langMap } from './src/i18n/config'
 import { rehypeCodeCopyButton } from './src/plugins/rehype-code-copy-button.mjs'
-import { rehypeExternalLinks } from './src/plugins/rehype-external-links.mjs'
-import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.mjs'
-import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.mjs'
-import { remarkContainerDirectives } from './src/plugins/remark-container-directives.mjs'
-import { remarkLeafDirectives } from './src/plugins/remark-leaf-directives.mjs'
-import { remarkReadingTime } from './src/plugins/remark-reading-time.mjs'
+import { rehypeExternalLinks } from './src/plugins/rehype-external-links.ts'
+import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.ts'
+import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.ts'
+import { remarkContainerDirectives } from './src/plugins/remark-container-directives.ts'
+import { remarkLeafDirectives } from './src/plugins/remark-leaf-directives.tsx'
+import { remarkReadingTime } from './src/plugins/remark-reading-time.ts'
 
 const { url: site } = themeConfig.site
 const { imageHostURL } = themeConfig.preload ?? {}

@@ -1,3 +1,8 @@
+import type { RemarkPlugin } from '@astrojs/markdown-remark'
+import type { Blockquote, Paragraph } from 'mdast'
+import type { ContainerDirective } from 'mdast-util-directive'
+// Adds the hName and hProperties fields used by remark-rehype.
+import type {} from 'mdast-util-to-hast'
 import { visit } from 'unist-util-visit'
 
 const admonitionTypes = {
@@ -9,7 +14,7 @@ const admonitionTypes = {
 }
 
 // Extract text from directive label
-function getLabelText(node) {
+function getLabelText(node: Paragraph | undefined): string {
   return node?.children
     ?.map(child => child.type === 'text' ? child.value : '')
     .join('')
@@ -17,13 +22,13 @@ function getLabelText(node) {
 }
 
 // Admonition Blocks
-function createAdmonition(node, type, title) {
+function createAdmonition(node: Blockquote | ContainerDirective, type: AdmonitionType, title: string) {
   const titleSpan = `<span class="admonition-title">${title}</span>`
 
   node.data ??= {}
   node.data.hName = 'blockquote'
   node.data.hProperties = {
-    className: `admonition-${type}`,
+    className: [`admonition-${type}`],
   }
 
   node.children.unshift({
@@ -33,7 +38,7 @@ function createAdmonition(node, type, title) {
 }
 
 // Collapsible Sections
-function createFoldSection(node, title) {
+function createFoldSection(node: ContainerDirective, title: string) {
   const summary = `<summary>${title}</summary>`
 
   node.data ??= {}
@@ -46,7 +51,7 @@ function createFoldSection(node, title) {
 }
 
 // Gallery Containers
-function createGallery(node) {
+function createGallery(node: ContainerDirective) {
   node.data ??= {}
   node.data.hName = 'div'
   node.data.hProperties = {
@@ -54,7 +59,13 @@ function createGallery(node) {
   }
 }
 
-export function remarkContainerDirectives() {
+type AdmonitionType = keyof typeof admonitionTypes
+
+function isAdmonitionType(value: string): value is AdmonitionType {
+  return Object.hasOwn(admonitionTypes, value)
+}
+
+export const remarkContainerDirectives: RemarkPlugin<[]> = () => {
   const githubAdmonitionRegex = new RegExp(
     `^\\s*\\[!(${Object.values(admonitionTypes).join('|')})\\]\\s*`,
     'i',
@@ -64,14 +75,17 @@ export function remarkContainerDirectives() {
     // Handle :::type[title] syntax
     visit(tree, 'containerDirective', (node) => {
       const type = node.name
-      const labelNode = node.children?.[0]
+      const firstChild = node.children[0]
+      const labelNode = firstChild?.type === 'paragraph' && firstChild.data?.directiveLabel
+        ? firstChild
+        : undefined
 
       // Admonition Blocks
-      if (admonitionTypes[type]) {
+      if (isAdmonitionType(type)) {
         // Optional [title] for admonitions
         let title = admonitionTypes[type]
 
-        if (labelNode?.data?.directiveLabel) {
+        if (labelNode) {
           const customTitle = getLabelText(labelNode)
           if (customTitle) {
             title = customTitle
@@ -87,7 +101,7 @@ export function remarkContainerDirectives() {
       if (type === 'fold') {
         // Require non-empty [title]
         const title = getLabelText(labelNode)
-        if (!labelNode?.data?.directiveLabel || !title) {
+        if (!title) {
           console.warn(`:::fold syntax requires [title] brackets with non-empty content`)
           return
         }
@@ -100,7 +114,7 @@ export function remarkContainerDirectives() {
       // Gallery Containers
       if (type === 'gallery') {
         // Remove label if exists
-        if (labelNode?.data?.directiveLabel) {
+        if (labelNode) {
           node.children.shift()
         }
 
@@ -110,7 +124,8 @@ export function remarkContainerDirectives() {
 
     // Handle > [!TYPE] syntax
     visit(tree, 'blockquote', (node) => {
-      const firstTextNode = node.children?.[0]?.children?.[0]
+      const firstChild = node.children[0]
+      const firstTextNode = firstChild && 'children' in firstChild ? firstChild.children[0] : undefined
       if (firstTextNode?.type !== 'text') {
         return
       }
@@ -121,15 +136,13 @@ export function remarkContainerDirectives() {
       }
 
       const type = match[1].toLowerCase()
-      const title = admonitionTypes[type]
-
-      if (!title) {
+      if (!isAdmonitionType(type)) {
         return
       }
 
       firstTextNode.value = firstTextNode.value.substring(match[0].length)
 
-      createAdmonition(node, type, title)
+      createAdmonition(node, type, admonitionTypes[type])
     })
   }
 }
