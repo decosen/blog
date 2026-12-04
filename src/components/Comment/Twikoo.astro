@@ -1,10 +1,9 @@
 ---
-import twikooCSS from 'twikoo/dist/twikoo.css?url'
-import twikooJS from 'twikoo/dist/twikoo.nocss.js?url' // Using twikoo.min.js causes CSS loading failure after page switching
 import { allLocales, base, defaultLocale, themeConfig } from '@/config'
 import { twikooLocaleMap } from '@/i18n/config'
 
 const { envId = '' } = themeConfig.comment.twikoo ?? {}
+const localeBaseUrl = `${base}/twikoo`
 
 // Remove locale prefix from path
 const currentPath = Astro.url.pathname
@@ -22,7 +21,7 @@ const twikooConfig = {
   envId,
   path: twikooPath,
   lang: twikooLocaleMap[lang],
-  twikooCSS,
+  localeBaseUrl,
 }
 ---
 
@@ -38,7 +37,7 @@ const twikooConfig = {
 <!-- Twikoo Script >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 <script
   is:inline
-  src={twikooJS}
+  src={`${localeBaseUrl}/twikoo.nocss.js`}
 ></script>
 
 <script>
@@ -55,7 +54,7 @@ function setupTwikoo() {
 
   try {
     const config = JSON.parse(twikooWrapper.dataset.config)
-    const { envId, path, lang } = config
+    const { envId, path, lang, localeBaseUrl } = config
 
     twikoo.init({
       envId,
@@ -63,6 +62,7 @@ function setupTwikoo() {
       // region: 'ap-shanghai', // Specify for Tencent Cloud, omit for Vercel
       path,
       lang,
+      localeBaseUrl,
     })
   }
   catch (error) {
@@ -78,13 +78,13 @@ function lazySetupTwikoo() {
   }
 
   const config = JSON.parse(twikooWrapper.dataset.config)
-  const { twikooCSS } = config
+  const { localeBaseUrl } = config
 
   if (!document.getElementById('twikoo-css')) {
     const link = document.createElement('link')
     link.id = 'twikoo-css'
     link.rel = 'stylesheet'
-    link.href = twikooCSS
+    link.href = `${localeBaseUrl}/twikoo.css`
     document.head.appendChild(link)
   }
 

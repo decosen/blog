@@ -2,6 +2,7 @@
 dist/
 .output/
 .astro/
+/public/twikoo/
 
 # dependencies
 node_modules/

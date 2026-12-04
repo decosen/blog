@@ -19,6 +19,7 @@ import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.ts'
 import { remarkContainerDirectives } from './src/plugins/remark-container-directives.ts'
 import { remarkLeafDirectives } from './src/plugins/remark-leaf-directives.tsx'
 import { remarkReadingTime } from './src/plugins/remark-reading-time.ts'
+import { twikooAssets } from './src/plugins/twikoo-assets.ts'
 
 const { url: site } = themeConfig.site
 const { imageHostURL } = themeConfig.preload ?? {}
@@ -49,6 +50,7 @@ export default defineConfig({
     defaultLocale,
   },
   integrations: [
+    twikooAssets,
     UnoCSS({
       injectReset: true,
     }),
