@@ -82,7 +82,7 @@ function setupGiscus() {
     return
   }
 
-  giscusContainer.innerHTML = ''
+  giscusContainer.replaceChildren()
 
   try {
     const config = JSON.parse(giscusContainer.dataset.config)
@@ -108,7 +108,7 @@ function setupGiscus() {
 
 function cleanupGiscus() {
   if (giscusContainer) {
-    giscusContainer.innerHTML = ''
+    giscusContainer.replaceChildren()
     giscusContainer = null
   }
 }

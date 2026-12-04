@@ -149,8 +149,8 @@ export async function generateFeed({ lang }: { lang?: Language } = {}) {
   )
 
   // Sort posts by published date in descending order and limit to the latest 25
-  const recentPosts = [...posts]
-    .sort((a, b) => new Date(b.data.published).getTime() - new Date(a.data.published).getTime())
+  const recentPosts = posts
+    .toSorted((a, b) => new Date(b.data.published).getTime() - new Date(a.data.published).getTime())
     .slice(0, 25)
 
   // Add posts to feed

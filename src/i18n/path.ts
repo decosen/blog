@@ -99,7 +99,7 @@ export function getNextSupportedLangPath(currentPath: string, supportedLangs: La
   const langPriority = new Map<Language, number>(
     allLocales.map((lang, index) => [lang, index]),
   )
-  const sortedLangs = [...supportedLangs].sort(
+  const sortedLangs = supportedLangs.toSorted(
     (a, b) => (langPriority.get(a) ?? 0) - (langPriority.get(b) ?? 0),
   )
 
