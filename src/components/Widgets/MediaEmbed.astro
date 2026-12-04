@@ -48,10 +48,51 @@ async function setupYouTubeEmbeds() {
   }
 }
 
-// Initialize Twitter widgets
+interface TweetWidgets {
+  load: (container: HTMLElement) => void | Promise<unknown>
+}
+
+const xWindow = window as Window & { twttr?: { widgets?: TweetWidgets } }
+let tweetWidgetsPromise: Promise<TweetWidgets> | undefined
+
+function loadTweetWidgets() {
+  tweetWidgetsPromise ??= new Promise<TweetWidgets>((resolve, reject) => {
+    if (xWindow.twttr?.widgets) {
+      resolve(xWindow.twttr.widgets)
+      return
+    }
+
+    const script = document.createElement('script')
+    script.src = 'https://platform.x.com/widgets.js'
+    script.async = true
+    script.fetchPriority = 'low'
+    const fail = () => {
+      script.remove()
+      reject(new Error('X widgets API is unavailable'))
+    }
+    script.addEventListener('error', fail, { once: true })
+    script.addEventListener('load', () => {
+      const widgets = xWindow.twttr?.widgets
+      if (widgets) {
+        resolve(widgets)
+      }
+      else {
+        fail()
+      }
+    }, { once: true })
+    document.head.appendChild(script)
+  }).catch((error: unknown) => {
+    tweetWidgetsPromise = undefined
+    throw error
+  })
+  return tweetWidgetsPromise
+}
+
+// Initialize X embeds in the current article after an Astro page swap.
 async function setupTweetEmbeds() {
-  const tweets = document.querySelectorAll('.twitter-tweet')
-  if (tweets.length === 0) {
+  const container = document.getElementById('post-content') ?? document.querySelector('main')
+  const tweets = container?.querySelectorAll('blockquote.twitter-tweet')
+  if (!container || !tweets?.length) {
     return
   }
 
@@ -59,11 +100,15 @@ async function setupTweetEmbeds() {
     tweet.setAttribute('data-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light')
   })
 
-  // Inject Twitter script
-  const script = document.createElement('script')
-  script.src = 'https://platform.twitter.com/widgets.js'
-  script.async = true
-  document.head.appendChild(script)
+  try {
+    const widgets = await loadTweetWidgets()
+    if (container.isConnected) {
+      await widgets.load(container)
+    }
+  }
+  catch (error) {
+    console.warn('[MediaEmbed] Failed to load X widgets:', error)
+  }
 }
 
 // Initialize all media embeds
