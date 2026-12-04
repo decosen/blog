@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import process from 'node:process'
-import { themeConfig } from '../src/config'
+import { themeConfig } from '../src/config.ts'
 
 // Process file path
 const rawPath = process.argv[2] ?? 'new-post'

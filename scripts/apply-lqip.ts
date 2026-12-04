@@ -8,9 +8,9 @@ import type { HTMLElement } from 'node-html-parser'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import glob from 'fast-glob'
 import { parse } from 'node-html-parser'
 import sharp from 'sharp'
+import { globFiles } from './glob-files.ts'
 
 const distDir = 'dist'
 const assetsDir = 'src/assets'
@@ -105,20 +105,22 @@ async function loadExistingLqipMap(): Promise<LqipMap> {
 async function scanAndAnalyzeImages(): Promise<{ fileMappings: FileMapping[], imageStats: ImageStats, existingMap: LqipMap }> {
   await fs.mkdir(assetsDir, { recursive: true })
 
-  const webpFiles = await glob('_astro/**/*.webp', {
-    cwd: distDir,
-    absolute: true,
-  })
+  const webpFiles = await globFiles('_astro/**/*.webp', distDir)
 
   const existingMap = await loadExistingLqipMap()
 
-  const fileMappings = webpFiles.map(filePath => ({
-    filePath,
-    webUrl: `/${path.relative(distDir, filePath).replace(/\\/g, '/')}`,
+  const fileMappings = webpFiles.map(relativePath => ({
+    filePath: path.resolve(distDir, relativePath),
+    webUrl: `/${relativePath.replace(/\\/g, '/')}`,
   }))
 
   const { cached, new: newCount } = fileMappings.reduce((acc, { webUrl }) => {
-    existingMap[webUrl] !== undefined ? acc.cached++ : acc.new++
+    if (existingMap[webUrl] !== undefined) {
+      acc.cached++
+    }
+    else {
+      acc.new++
+    }
     return acc
   }, { cached: 0, new: 0 })
 
@@ -195,12 +197,12 @@ function processImage(img: HTMLElement, lqipMap: LqipMap): boolean {
 }
 
 async function applyLqipToHtml(lqipMap: LqipMap): Promise<number> {
-  const htmlFiles = await glob('**/*.html', { cwd: distDir })
+  const htmlFiles = await globFiles('**/*.html', distDir)
   let totalApplied = 0
 
   for (const htmlFile of htmlFiles) {
     try {
-      const filePath = `${distDir}/${htmlFile}`
+      const filePath = path.join(distDir, htmlFile)
       const root = parse(await fs.readFile(filePath, 'utf-8'))
       const images = root.querySelectorAll('img')
 

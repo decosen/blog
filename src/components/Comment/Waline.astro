@@ -1,5 +1,4 @@
 ---
-import walineJS from '@waline/client/full?url'
 import walineCSS from '@waline/client/style?url'
 import { allLocales, base, defaultLocale, themeConfig } from '@/config'
 import { walineLocaleMap } from '@/i18n/config'
@@ -30,7 +29,6 @@ const walineConfig = {
   emoji,
   search,
   imageUploader,
-  walineJS,
   walineCSS,
 }
 ---
@@ -56,8 +54,8 @@ async function setupWaline() {
 
   try {
     const config = JSON.parse(walineContainer.dataset.config)
-    const { walineJS, walineCSS, ...restConfig } = config
-    const { init } = await import(/* @vite-ignore */ walineJS)
+    const { walineCSS, ...restConfig } = config
+    const { init } = await import('@waline/client/full')
 
     walineInstance = init({
       el: '#waline',

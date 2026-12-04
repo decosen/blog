@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "astro": {
+    "compressHTML": "html"
+  },
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 100,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/*.md",
+    "**/*.mdx",
+    "pnpm-lock.yaml",
+    "public/**",
+    "src/assets/**",
+    "src/content/**"
+  ]
+}

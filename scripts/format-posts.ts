@@ -7,7 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import process from 'node:process'
 import { format } from 'autocorrect-node'
-import fg from 'fast-glob'
+import { globFiles } from './glob-files.ts'
 
 interface MarkdownContent {
   frontmatter: string
@@ -36,7 +36,7 @@ function splitContent(content: string): MarkdownContent {
 // Get all Markdown files to process
 async function getMarkdownFiles(): Promise<string[]> {
   console.log('🔍 Scanning Markdown files...')
-  const files = await fg(['src/content/**/*.{md,mdx}'])
+  const files = await globFiles('src/content/**/*.{md,mdx}')
   console.log(`📦 Found ${files.length} Markdown files`)
   return files
 }

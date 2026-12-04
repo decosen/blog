@@ -22,7 +22,7 @@ const posts = defineCollection({
     toc: z.boolean().optional().default(themeConfig.global.toc),
     lang: z.enum(['', ...allLocales]).optional().default(''),
     abbrlink: z.string().optional().default('').refine(
-      abbrlink => !abbrlink || /^[a-z0-9\-]*$/.test(abbrlink),
+      abbrlink => !abbrlink || /^[a-z0-9-]*$/.test(abbrlink),
       { message: 'Abbrlink can only contain lowercase letters, numbers and hyphens' },
     ),
   }),
