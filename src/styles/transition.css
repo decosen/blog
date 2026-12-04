@@ -65,22 +65,30 @@ html[data-theme-changing] [data-disable-theme-toggle-transition] {
   z-index: 1;
 }
 
-#post-content > *:nth-child(1) { animation-delay: 0.15s; }
-#post-content > *:nth-child(2) { animation-delay: 0.2s; }
-#post-content > *:nth-child(3) { animation-delay: 0.25s; }
-#post-content > *:nth-child(4) { animation-delay: 0.3s; }
-#post-content > *:nth-child(5) { animation-delay: 0.35s; }
-#post-content > *:nth-child(6) { animation-delay: 0.4s; }
-#post-content > *:nth-child(7) { animation-delay: 0.45s; }
-#post-content > *:nth-child(8) { animation-delay: 0.5s; }
-#post-content > *:nth-child(9) { animation-delay: 0.55s; }
-#post-content > *:nth-child(10) { animation-delay: 0.6s; }
-#post-content > *:nth-child(11) { animation-delay: 0.65s; }
-#post-content > *:nth-child(12) { animation-delay: 0.7s; }
-#post-content > *:nth-child(13) { animation-delay: 0.75s; }
-#post-content > *:nth-child(14) { animation-delay: 0.8s; }
-#post-content > *:nth-child(15) { animation-delay: 0.85s; }
-#post-content > *:nth-child(n+16) { animation-delay: 0.9s; }
+@supports (animation-delay: calc(sibling-index() * 0.05s)) {
+  #post-content > * {
+    animation-delay: min(0.9s, calc(0.1s + 0.05s * sibling-index()));
+  }
+}
+
+@supports not (animation-delay: calc(sibling-index() * 0.05s)) {
+  #post-content > *:nth-child(1) { animation-delay: 0.15s; }
+  #post-content > *:nth-child(2) { animation-delay: 0.2s; }
+  #post-content > *:nth-child(3) { animation-delay: 0.25s; }
+  #post-content > *:nth-child(4) { animation-delay: 0.3s; }
+  #post-content > *:nth-child(5) { animation-delay: 0.35s; }
+  #post-content > *:nth-child(6) { animation-delay: 0.4s; }
+  #post-content > *:nth-child(7) { animation-delay: 0.45s; }
+  #post-content > *:nth-child(8) { animation-delay: 0.5s; }
+  #post-content > *:nth-child(9) { animation-delay: 0.55s; }
+  #post-content > *:nth-child(10) { animation-delay: 0.6s; }
+  #post-content > *:nth-child(11) { animation-delay: 0.65s; }
+  #post-content > *:nth-child(12) { animation-delay: 0.7s; }
+  #post-content > *:nth-child(13) { animation-delay: 0.75s; }
+  #post-content > *:nth-child(14) { animation-delay: 0.8s; }
+  #post-content > *:nth-child(15) { animation-delay: 0.85s; }
+  #post-content > *:nth-child(n+16) { animation-delay: 0.9s; }
+}
 
 @media (max-width: 767px) {
   #post-content > *:nth-child(n+8) {
@@ -113,25 +121,33 @@ html[data-theme-changing] [data-disable-theme-toggle-transition] {
   }
 
 
-  #toc-links-list > *:nth-child(1) { animation-delay: 0.175s; }
-  #toc-links-list > *:nth-child(2) { animation-delay: 0.2s; }
-  #toc-links-list > *:nth-child(3) { animation-delay: 0.225s; }
-  #toc-links-list > *:nth-child(4) { animation-delay: 0.25s; }
-  #toc-links-list > *:nth-child(5) { animation-delay: 0.275s; }
-  #toc-links-list > *:nth-child(6) { animation-delay: 0.3s; }
-  #toc-links-list > *:nth-child(7) { animation-delay: 0.325s; }
-  #toc-links-list > *:nth-child(8) { animation-delay: 0.35s; }
-  #toc-links-list > *:nth-child(9) { animation-delay: 0.375s; }
-  #toc-links-list > *:nth-child(10) { animation-delay: 0.4s; }
-  #toc-links-list > *:nth-child(11) { animation-delay: 0.425s; }
-  #toc-links-list > *:nth-child(12) { animation-delay: 0.45s; }
-  #toc-links-list > *:nth-child(13) { animation-delay: 0.475s; }
-  #toc-links-list > *:nth-child(14) { animation-delay: 0.5s; }
-  #toc-links-list > *:nth-child(15) { animation-delay: 0.525s; }
-  #toc-links-list > *:nth-child(16) { animation-delay: 0.55s; }
-  #toc-links-list > *:nth-child(17) { animation-delay: 0.575s; }
-  #toc-links-list > *:nth-child(18) { animation-delay: 0.6s; }
-  #toc-links-list > *:nth-child(n+19) { animation-delay: 0.625s; }
+  @supports (animation-delay: calc(sibling-index() * 0.025s)) {
+    #toc-links-list > * {
+      animation-delay: min(0.625s, calc(0.15s + 0.025s * sibling-index()));
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.025s)) {
+    #toc-links-list > *:nth-child(1) { animation-delay: 0.175s; }
+    #toc-links-list > *:nth-child(2) { animation-delay: 0.2s; }
+    #toc-links-list > *:nth-child(3) { animation-delay: 0.225s; }
+    #toc-links-list > *:nth-child(4) { animation-delay: 0.25s; }
+    #toc-links-list > *:nth-child(5) { animation-delay: 0.275s; }
+    #toc-links-list > *:nth-child(6) { animation-delay: 0.3s; }
+    #toc-links-list > *:nth-child(7) { animation-delay: 0.325s; }
+    #toc-links-list > *:nth-child(8) { animation-delay: 0.35s; }
+    #toc-links-list > *:nth-child(9) { animation-delay: 0.375s; }
+    #toc-links-list > *:nth-child(10) { animation-delay: 0.4s; }
+    #toc-links-list > *:nth-child(11) { animation-delay: 0.425s; }
+    #toc-links-list > *:nth-child(12) { animation-delay: 0.45s; }
+    #toc-links-list > *:nth-child(13) { animation-delay: 0.475s; }
+    #toc-links-list > *:nth-child(14) { animation-delay: 0.5s; }
+    #toc-links-list > *:nth-child(15) { animation-delay: 0.525s; }
+    #toc-links-list > *:nth-child(16) { animation-delay: 0.55s; }
+    #toc-links-list > *:nth-child(17) { animation-delay: 0.575s; }
+    #toc-links-list > *:nth-child(18) { animation-delay: 0.6s; }
+    #toc-links-list > *:nth-child(n+19) { animation-delay: 0.625s; }
+  }
 }
 
 /* Back Button Animation >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> */
@@ -170,7 +186,7 @@ html.reduce-motion {
   #toc-links-list > *,
   #back-button {
     opacity: 1;
-    transform: translate(0);
+    transform: none;
     animation: none;
   }
 }

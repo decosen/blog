@@ -53,6 +53,7 @@ const pageImage = postSlug
 <meta name="author" content={author} />
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content={metaTheme} />
+<meta name="color-scheme" content={defaultMode === 'auto' ? 'light dark' : defaultMode} />
 
 <!-- Preload -->
 <link rel="preload" href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`} as="font" type="font/woff2" crossorigin />
@@ -104,52 +105,74 @@ const pageImage = postSlug
  }}
 >
 (function () {
-  // Check if current theme is dark
-  // Priority: localStorage theme > default theme > system preference
-  function isCurrentDark() {
-    const currentTheme = localStorage.getItem('theme')
-    if (currentTheme) {
-      return currentTheme === 'dark'
-    }
+  const systemScheme = window.matchMedia('(prefers-color-scheme: dark)')
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let themeOverride = null
+  try {
+    themeOverride = localStorage.getItem('theme')
+  }
+  catch {
+    // Theme changes are kept in memory when storage is unavailable.
+  }
 
+  function defaultScheme() {
     if (defaultMode !== 'auto') {
-      return defaultMode === 'dark'
+      return defaultMode
     }
-
-    // If defaultMode is auto, follow system preference
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
+    return systemScheme.matches ? 'dark' : 'light'
   }
 
-  // Initialize theme
-  function initTheme(doc = document) {
-    const isDark = isCurrentDark()
+  function applyTheme(doc = document) {
+    const scheme = themeOverride === 'light' || themeOverride === 'dark' ? themeOverride : null
+    const isDark = (scheme ?? defaultScheme()) === 'dark'
+    const themeChanged = doc.documentElement.classList.contains('dark') !== isDark
     doc.documentElement.classList.toggle('dark', isDark)
-
-    // Update meta theme-color tag
-    const metaThemeColor = doc.head.querySelector('meta[name="theme-color"]')
-    if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', isDark ? darkMode : lightMode)
+    doc.head.querySelector('meta[name="color-scheme"]')?.setAttribute(
+      'content', scheme ?? (defaultMode === 'auto' ? 'light dark' : defaultMode),
+    )
+    doc.head.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? darkMode : lightMode)
+    if (doc === document && themeChanged) {
+      document.dispatchEvent(new Event('theme-changed'))
     }
   }
 
-  // Check and init motion preference
-  // Condition: theme config || system preference || browser capability
-  function initMotionPref(doc = document) {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const supportsViewTransitions = 'startViewTransition' in doc
-    const shouldReduceMotion = reduceMotion || prefersReducedMotion || !supportsViewTransitions
+  document.addEventListener('site:theme-toggle', () => {
+    const nextScheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark'
+    themeOverride = nextScheme === defaultScheme() ? null : nextScheme
+    try {
+      if (themeOverride === null) {
+        localStorage.removeItem('theme')
+      }
+      else {
+        localStorage.setItem('theme', themeOverride)
+      }
+    }
+    catch {
+      // The in-memory override still applies to this tab.
+    }
+    applyTheme()
+  })
 
+  systemScheme.addEventListener('change', () => applyTheme())
+  window.addEventListener('storage', (event) => {
+    if (event.storageArea === localStorage && (event.key === 'theme' || event.key === null)) {
+      themeOverride = event.newValue
+      applyTheme()
+    }
+  })
+
+  function initMotionPref(doc = document) {
+    const shouldReduceMotion = reduceMotion || motionPreference.matches || !('startViewTransition' in doc)
     doc.documentElement.classList.toggle('reduce-motion', shouldReduceMotion)
   }
+  motionPreference.addEventListener('change', () => initMotionPref())
 
-  // Update theme before page transition to prevent flashing
   document.addEventListener('astro:before-swap', ({ newDocument }) => {
-    initTheme(newDocument)
+    applyTheme(newDocument)
     initMotionPref(newDocument)
   })
 
-  // Initialize theme on first load
-  initTheme()
+  applyTheme()
   initMotionPref()
 })()
 </script>
