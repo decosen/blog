@@ -3,6 +3,7 @@ import mdx from '@astrojs/mdx'
 import partytown from '@astrojs/partytown'
 import sitemap from '@astrojs/sitemap'
 import Compress from 'astro-compress'
+import expressiveCode from 'astro-expressive-code'
 import { defineConfig } from 'astro/config'
 import rehypeKatex from 'rehype-katex'
 import rehypeMermaid from 'rehype-mermaid'
@@ -12,7 +13,6 @@ import remarkMath from 'remark-math'
 import UnoCSS from 'unocss/astro'
 import { base, defaultLocale, themeConfig } from './src/config'
 import { langMap } from './src/i18n/config'
-import { rehypeCodeCopyButton } from './src/plugins/rehype-code-copy-button.mjs'
 import { rehypeExternalLinks } from './src/plugins/rehype-external-links.ts'
 import { rehypeHeadingAnchor } from './src/plugins/rehype-heading-anchor.ts'
 import { rehypeImageProcessor } from './src/plugins/rehype-image-processor.ts'
@@ -54,6 +54,7 @@ export default defineConfig({
     UnoCSS({
       injectReset: true,
     }),
+    expressiveCode(),
     mdx(),
     partytown({
       config: {
@@ -85,19 +86,8 @@ export default defineConfig({
         rehypeHeadingAnchor,
         rehypeImageProcessor,
         rehypeExternalLinks,
-        rehypeCodeCopyButton,
       ],
     }),
-    syntaxHighlight: {
-      type: 'shiki',
-      excludeLangs: ['mermaid'],
-    },
-    shikiConfig: {
-      themes: {
-        light: 'github-light',
-        dark: 'github-dark',
-      },
-    },
   },
   vite: {
     plugins: [
