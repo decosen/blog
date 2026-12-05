@@ -19,9 +19,19 @@ const lang = currentLang === defaultLocale ? '' : `${currentLang}/`
 
 // Site Configuration
 const { title, subtitle, description, i18nTitle, author, favicon } = themeConfig.site
-const { mode: defaultMode, light: { background: lightMode }, dark: { background: darkMode } } = themeConfig.color
+const {
+  mode: defaultMode,
+  light: { background: lightMode },
+  dark: { background: darkMode },
+} = themeConfig.color
 const { katex: katexEnabled, reduceMotion } = themeConfig.global
-const { verification = {}, twitterID = '', googleAnalyticsID = '', umamiAnalyticsID = '', apiflashKey = '' } = themeConfig.seo ?? {}
+const {
+  verification = {},
+  twitterID = '',
+  googleAnalyticsID = '',
+  umamiAnalyticsID = '',
+  apiflashKey = '',
+} = themeConfig.seo ?? {}
 const { google = '', bing = '', yandex = '', baidu = '' } = verification
 const { customGoogleAnalyticsJS = '', customUmamiAnalyticsJS = '' } = themeConfig.preload ?? {}
 
@@ -42,184 +52,230 @@ const pageImage = postSlug
 ---
 
 <head>
-<!-- Basic Info -->
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-{favicon.toLowerCase().endsWith('.svg') && <link rel="icon" type="image/svg+xml" href={`${base}${favicon}`} />}
-{favicon.toLowerCase().endsWith('.png') && <link rel="icon" type="image/png" href={`${base}${favicon}`} />}
-{favicon.toLowerCase().endsWith('.ico') && <link rel="icon" type="image/x-icon" href={`${base}${favicon}`} />}
-<title>{pageTitle}</title>
-<meta name="description" content={pageDescription} />
-<meta name="author" content={author} />
-<meta name="generator" content={Astro.generator} />
-<meta name="theme-color" content={metaTheme} />
-<meta name="color-scheme" content={defaultMode === 'auto' ? 'light dark' : defaultMode} />
+  <!-- Basic Info -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  {favicon === '/icons/favicon.svg' && (
+    <>
+      <link rel="icon" type="image/png" sizes="96x96" href={`${base}/icons/favicon-96.png`} />
+      <link rel="apple-touch-icon" sizes="180x180" href={`${base}/icons/apple-touch-icon.png`} />
+    </>
+  )}
+  {favicon.toLowerCase().endsWith('.svg') && (
+    <link rel="icon" type="image/svg+xml" sizes="any" href={`${base}${favicon}`} />
+  )}
+  {favicon.toLowerCase().endsWith('.png') && (
+    <link rel="icon" type="image/png" href={`${base}${favicon}`} />
+  )}
+  {favicon.toLowerCase().endsWith('.ico') && (
+    <link rel="icon" type="image/x-icon" href={`${base}${favicon}`} />
+  )}
+  <title>{pageTitle}</title>
+  <meta name="description" content={pageDescription} />
+  <meta name="author" content={author} />
+  <meta name="generator" content={Astro.generator} />
+  <meta name="theme-color" content={metaTheme} />
+  <meta name="color-scheme" content={defaultMode === 'auto' ? 'light dark' : defaultMode} />
 
-<!-- Preload -->
-<link rel="preload" href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={`${base}/fonts/Snell-Black-SF.woff2`} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={`${base}/fonts/Snell-Bold-SF.woff2`} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={`${base}/fonts/STIX-VF.woff2`} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={`${base}/fonts/STIX-Italic-VF.woff2`} as="font" type="font/woff2" crossorigin />
-{katexEnabled && <link rel="stylesheet" href={katexCSS} media="print" onload={`this.media='all'`} />}
-
-<!-- Site Links -->
-<link rel="canonical" href={Astro.url} />
-<link rel="sitemap" href={`${base}/sitemap-index.xml`} />
-<link rel="alternate" href={`${base}/rss.xml`} type="application/rss+xml" title="RSS Feed" />
-<link rel="alternate" href={`${base}/atom.xml`} type="application/atom+xml" title="Atom Feed" />
-{allLocales.map(lang => (
+  <!-- Preload -->
   <link
-    rel="alternate"
-    href={`${Astro.url.origin}${base}${lang === defaultLocale ? '' : `/${lang}/`}`}
-    hreflang={lang === 'zh-tw' ? 'zh-TW' : lang}
+    rel="preload"
+    href={`${base}/fonts/EarlySummer-VF-Split/EarlySummer-VF-Subset.woff2`}
+    as="font"
+    type="font/woff2"
+    crossorigin
   />
-))}
+  <link
+    rel="preload"
+    href={`${base}/fonts/Snell-Black-SF.woff2`}
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+  <link
+    rel="preload"
+    href={`${base}/fonts/Snell-Bold-SF.woff2`}
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+  <link
+    rel="preload"
+    href={`${base}/fonts/STIX-VF.woff2`}
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+  <link
+    rel="preload"
+    href={`${base}/fonts/STIX-Italic-VF.woff2`}
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+  {katexEnabled && (
+    <link rel="stylesheet" href={katexCSS} media="print" onload={`this.media='all'`} />
+  )}
 
-<!-- Open Graph -->
-<meta property="og:type" content={postTitle ? 'article' : 'website'} />
-<meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={pageTitle} />
-<meta property="og:description" content={pageDescription} />
-<meta property="og:image" content={pageImage} />
-<meta name="twitter:card" content="summary_large_image" />
-{twitterID && <meta name="twitter:site" content={twitterID} />}
-
-<!-- Site Verification -->
-{google && <meta name="google-site-verification" content={google} />}
-{bing && <meta name="msvalidate.01" content={bing} />}
-{yandex && <meta name="yandex-verification" content={yandex} />}
-{baidu && <meta name="baidu-site-verification" content={baidu} />}
-
-<!-- Global View Transition -->
-<ClientRouter fallback="none" />
-
-<!-- Theme Toggle -->
-<script
-  is:inline
-  define:vars={{
-    defaultMode,
-    lightMode,
-    darkMode,
-    reduceMotion,
- }}
->
-(function () {
-  const systemScheme = window.matchMedia('(prefers-color-scheme: dark)')
-  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let themeOverride = null
-  try {
-    themeOverride = localStorage.getItem('theme')
-  }
-  catch {
-    // Theme changes are kept in memory when storage is unavailable.
-  }
-
-  function defaultScheme() {
-    if (defaultMode !== 'auto') {
-      return defaultMode
-    }
-    return systemScheme.matches ? 'dark' : 'light'
-  }
-
-  function applyTheme(doc = document) {
-    const scheme = themeOverride === 'light' || themeOverride === 'dark' ? themeOverride : null
-    const isDark = (scheme ?? defaultScheme()) === 'dark'
-    const themeChanged = doc.documentElement.classList.contains('dark') !== isDark
-    doc.documentElement.classList.toggle('dark', isDark)
-    doc.head.querySelector('meta[name="color-scheme"]')?.setAttribute(
-      'content', scheme ?? (defaultMode === 'auto' ? 'light dark' : defaultMode),
-    )
-    doc.head.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? darkMode : lightMode)
-    if (doc === document && themeChanged) {
-      document.dispatchEvent(new Event('theme-changed'))
-    }
-  }
-
-  document.addEventListener('site:theme-toggle', () => {
-    const nextScheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark'
-    themeOverride = nextScheme === defaultScheme() ? null : nextScheme
-    try {
-      if (themeOverride === null) {
-        localStorage.removeItem('theme')
-      }
-      else {
-        localStorage.setItem('theme', themeOverride)
-      }
-    }
-    catch {
-      // The in-memory override still applies to this tab.
-    }
-    applyTheme()
-  })
-
-  systemScheme.addEventListener('change', () => applyTheme())
-  window.addEventListener('storage', (event) => {
-    if (event.storageArea === localStorage && (event.key === 'theme' || event.key === null)) {
-      themeOverride = event.newValue
-      applyTheme()
-    }
-  })
-
-  function initMotionPref(doc = document) {
-    const shouldReduceMotion = reduceMotion || motionPreference.matches || !('startViewTransition' in doc)
-    doc.documentElement.classList.toggle('reduce-motion', shouldReduceMotion)
-  }
-  motionPreference.addEventListener('change', () => initMotionPref())
-
-  document.addEventListener('astro:before-swap', ({ newDocument }) => {
-    applyTheme(newDocument)
-    initMotionPref(newDocument)
-  })
-
-  applyTheme()
-  initMotionPref()
-})()
-</script>
-
-<!-- Google Analytics -->
-<!-- Define gtag on window object for proper Partytown forwarding -->
-<!-- See https://github.com/QwikDev/partytown/issues/382 -->
-{googleAnalyticsID && (
-  <>
-    <script
-      is:inline
-      type="text/partytown"
-      src={customGoogleAnalyticsJS || `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsID}`}
+  <!-- Site Links -->
+  <link rel="canonical" href={Astro.url} />
+  <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+  <link rel="alternate" href={`${base}/rss.xml`} type="application/rss+xml" title="RSS Feed" />
+  <link rel="alternate" href={`${base}/atom.xml`} type="application/atom+xml" title="Atom Feed" />
+  {allLocales.map((lang) => (
+    <link
+      rel="alternate"
+      href={`${Astro.url.origin}${base}${lang === defaultLocale ? '' : `/${lang}/`}`}
+      hreflang={lang === 'zh-tw' ? 'zh-TW' : lang}
     />
-    <script
-      is:inline
-      type="text/partytown"
-      define:vars={{
-        googleAnalyticsID,
-        customGoogleAnalyticsJS,
-      }}
-    >
-      window.dataLayer = window.dataLayer || []
-      window.gtag = function () {
-        dataLayer.push(arguments)
-      }
-      window.gtag('js', new Date())
+  ))}
 
-      if (customGoogleAnalyticsJS) {
-        window.gtag('config', googleAnalyticsID, {
-          transport_url: new URL(customGoogleAnalyticsJS).origin,
-        })
-      }
-      else {
-        window.gtag('config', googleAnalyticsID)
-      }
-    </script>
-  </>
-)}
+  <!-- Open Graph -->
+  <meta property="og:type" content={postTitle ? 'article' : 'website'} />
+  <meta property="og:url" content={Astro.url} />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={pageDescription} />
+  <meta property="og:image" content={pageImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  {twitterID && <meta name="twitter:site" content={twitterID} />}
 
-<!-- Umami Analytics -->
-{umamiAnalyticsID && (
+  <!-- Site Verification -->
+  {google && <meta name="google-site-verification" content={google} />}
+  {bing && <meta name="msvalidate.01" content={bing} />}
+  {yandex && <meta name="yandex-verification" content={yandex} />}
+  {baidu && <meta name="baidu-site-verification" content={baidu} />}
+
+  <!-- Global View Transition -->
+  <ClientRouter fallback="none" />
+
+  <!-- Theme Toggle -->
   <script
     is:inline
-    type="text/partytown"
-    src={customUmamiAnalyticsJS || 'https://cloud.umami.is/script.js'}
-    data-website-id={umamiAnalyticsID}
-  />
-)}
+    define:vars={{
+      defaultMode,
+      lightMode,
+      darkMode,
+      reduceMotion,
+    }}
+  >
+    ;(function () {
+      const systemScheme = window.matchMedia('(prefers-color-scheme: dark)')
+      const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+      let themeOverride = null
+      try {
+        themeOverride = localStorage.getItem('theme')
+      } catch {
+        // Theme changes are kept in memory when storage is unavailable.
+      }
+
+      function defaultScheme() {
+        if (defaultMode !== 'auto') {
+          return defaultMode
+        }
+        return systemScheme.matches ? 'dark' : 'light'
+      }
+
+      function applyTheme(doc = document) {
+        const scheme = themeOverride === 'light' || themeOverride === 'dark' ? themeOverride : null
+        const isDark = (scheme ?? defaultScheme()) === 'dark'
+        const themeChanged = doc.documentElement.classList.contains('dark') !== isDark
+        doc.documentElement.classList.toggle('dark', isDark)
+        doc.head
+          .querySelector('meta[name="color-scheme"]')
+          ?.setAttribute('content', scheme ?? (defaultMode === 'auto' ? 'light dark' : defaultMode))
+        doc.head
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute('content', isDark ? darkMode : lightMode)
+        if (doc === document && themeChanged) {
+          document.dispatchEvent(new Event('theme-changed'))
+        }
+      }
+
+      document.addEventListener('site:theme-toggle', () => {
+        const nextScheme = document.documentElement.classList.contains('dark') ? 'light' : 'dark'
+        themeOverride = nextScheme === defaultScheme() ? null : nextScheme
+        try {
+          if (themeOverride === null) {
+            localStorage.removeItem('theme')
+          } else {
+            localStorage.setItem('theme', themeOverride)
+          }
+        } catch {
+          // The in-memory override still applies to this tab.
+        }
+        applyTheme()
+      })
+
+      systemScheme.addEventListener('change', () => applyTheme())
+      window.addEventListener('storage', (event) => {
+        if (event.storageArea === localStorage && (event.key === 'theme' || event.key === null)) {
+          themeOverride = event.newValue
+          applyTheme()
+        }
+      })
+
+      function initMotionPref(doc = document) {
+        const shouldReduceMotion =
+          reduceMotion || motionPreference.matches || !('startViewTransition' in doc)
+        doc.documentElement.classList.toggle('reduce-motion', shouldReduceMotion)
+      }
+      motionPreference.addEventListener('change', () => initMotionPref())
+
+      document.addEventListener('astro:before-swap', ({ newDocument }) => {
+        applyTheme(newDocument)
+        initMotionPref(newDocument)
+      })
+
+      applyTheme()
+      initMotionPref()
+    })()
+  </script>
+
+  <!-- Google Analytics -->
+  <!-- Define gtag on window object for proper Partytown forwarding -->
+  <!-- See https://github.com/QwikDev/partytown/issues/382 -->
+  {googleAnalyticsID && (
+    <>
+      <script
+        is:inline
+        type="text/partytown"
+        src={
+          customGoogleAnalyticsJS ||
+          `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsID}`
+        }
+      />
+      <script
+        is:inline
+        type="text/partytown"
+        define:vars={{
+          googleAnalyticsID,
+          customGoogleAnalyticsJS,
+        }}
+      >
+        window.dataLayer = window.dataLayer || []
+        window.gtag = function () {
+          dataLayer.push(arguments)
+        }
+        window.gtag('js', new Date())
+
+        if (customGoogleAnalyticsJS) {
+          window.gtag('config', googleAnalyticsID, {
+            transport_url: new URL(customGoogleAnalyticsJS).origin,
+          })
+        } else {
+          window.gtag('config', googleAnalyticsID)
+        }
+      </script>
+    </>
+  )}
+
+  <!-- Umami Analytics -->
+  {umamiAnalyticsID && (
+    <script
+      is:inline
+      type="text/partytown"
+      src={customUmamiAnalyticsJS || 'https://cloud.umami.is/script.js'}
+      data-website-id={umamiAnalyticsID}
+    />
+  )}
 </head>
