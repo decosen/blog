@@ -2,6 +2,7 @@
 dist/
 .output/
 .astro/
+.wrangler/
 /public/twikoo/
 
 # dependencies
