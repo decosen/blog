@@ -6,6 +6,7 @@ import { allLocales, base, defaultLocale, themeConfig } from '@/config'
 import { langMap } from '@/i18n/config'
 import { getNextLangPath } from '@/i18n/path'
 import { ui } from '@/i18n/ui'
+import { ogImageSize } from '@/utils/og-image'
 import { getPageInfo } from '@/utils/page'
 
 interface Props {
@@ -20,7 +21,6 @@ interface Props {
 const { postTitle, postDescription, postSlug, postDates, supportedLangs = [] } = Astro.props
 const { currentLang } = getPageInfo(Astro.url.pathname)
 const currentUI = ui[currentLang as keyof typeof ui] ?? {}
-const lang = currentLang === defaultLocale ? '' : `${currentLang}/`
 
 // Site Configuration
 const { title, subtitle, description, i18nTitle, author, favicon } = themeConfig.site
@@ -35,7 +35,6 @@ const {
   twitterID = '',
   googleAnalyticsID = '',
   umamiAnalyticsID = '',
-  apiflashKey = '',
 } = themeConfig.seo ?? {}
 const { google = '', bing = '', yandex = '', baidu = '' } = verification
 const { customGoogleAnalyticsJS = '', customUmamiAnalyticsJS = '' } = themeConfig.preload ?? {}
@@ -52,11 +51,10 @@ const pageDescription = postDescription || siteDescription
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url)
 const pageLocale = langMap[currentLang][0]
 const alternateLocales = postTitle ? supportedLangs : allLocales
-const pageImage = postSlug
-  ? new URL(`${base}/og/${postSlug}.png`, canonical)
-  : apiflashKey
-    ? `https://api.apiflash.com/v1/urltoimage?access_key=${apiflashKey}&url=${Astro.url}&format=png&width=1500&height=788&ttl=259200&wait_until=network_idle&no_tracking=true`
-    : `https://api.apiflash.com/v1/urltoimage?access_key=02a837b6188f4ba0a7fd9fbeff03a83e&url=https://retypeset.radishzz.cc/${lang}&format=png&width=1500&height=788&ttl=604800&wait_until=network_idle&no_tracking=true`
+const pageImage = new URL(
+  postSlug ? `${base}/og/${postSlug}.png` : `${base}/site-og.png`,
+  canonical,
+)
 const imageAlt = postTitle || siteTitle
 const datePublished = postDates?.published.toISOString()
 const dateModified = postDates?.updated?.toISOString()
@@ -173,13 +171,9 @@ const articleSchema =
   <meta property="og:site_name" content={siteTitle} />
   <meta property="og:locale" content={pageLocale.replace('-', '_')} />
   <meta property="og:image" content={pageImage} />
-  {postSlug && (
-    <>
-      <meta property="og:image:type" content="image/png" />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
-    </>
-  )}
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content={String(ogImageSize.width)} />
+  <meta property="og:image:height" content={String(ogImageSize.height)} />
   <meta property="og:image:alt" content={imageAlt} />
   {datePublished && <meta property="article:published_time" content={datePublished} />}
   {dateModified && <meta property="article:modified_time" content={dateModified} />}
