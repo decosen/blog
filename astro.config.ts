@@ -64,7 +64,12 @@ export default defineConfig({
     sitemap(),
     Compress({
       CSS: true,
-      HTML: true,
+      HTML: {
+        'html-minifier-terser': {
+          // Keep Bing's verification tag in the format provided by Webmaster Tools.
+          ignoreCustomFragments: [/<meta name="msvalidate\.01" content="[^"]*"\s*\/?>/],
+        },
+      },
       Image: false,
       JavaScript: true,
       SVG: false,

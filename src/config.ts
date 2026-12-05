@@ -129,7 +129,7 @@ export const themeConfig: ThemeConfig = {
       google: '14nUCbG3ykMrdRRG60IKcwWsswqwu061ID3s1sSyA7s',
       // bing webmaster tools
       // https://www.bing.com/webmasters
-      bing: 'CC34A09ED35EB39F8EE706D4A4D5547',
+      bing: 'CC34A09ED35EB39F8EE706D4A4D55476',
       // yandex webmaster
       // https://webmaster.yandex.com
       yandex: '',
