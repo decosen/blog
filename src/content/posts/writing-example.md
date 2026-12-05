@@ -1,6 +1,6 @@
 ---
-title: 博客写作示例
-description: 从文章配置到 Markdown、代码高亮、数学公式和内容嵌入。
+title: Astro 博客写作示例：Markdown、公式与内容嵌入
+description: 用一篇可直接复制的示例掌握 Astro 博客写作。从 frontmatter、标签和文章链接开始，逐步练习 Markdown 表格、脚注和图注，再用代码高亮、Twoslash、KaTeX 公式、Mermaid 图表和 MDX 组件丰富正文。
 published: 2026-12-05
 tags:
   - Markdown

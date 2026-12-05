@@ -23,25 +23,21 @@ interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
+  postDates?: { published: Date; updated?: Date }
   supportedLangs?: Language[]
 }
 
-const { postTitle, postDescription, postSlug, supportedLangs = [] } = Astro.props
+const { postTitle, postDescription, postSlug, postDates, supportedLangs = [] } = Astro.props
 const { isPost } = getPageInfo(Astro.url.pathname)
 const fontStyle = themeConfig.global.fontStyle === 'serif' ? 'font-serif' : 'font-sans'
-const MarginBottom = isPost && themeConfig.comment.enabled
-  ? 'mb-10' // Post page with comment
-  : 'mb-12' // Other pages without comment
+const MarginBottom =
+  isPost && themeConfig.comment.enabled
+    ? 'mb-10' // Post page with comment
+    : 'mb-12' // Other pages without comment
 ---
 
-<html
-  lang={Astro.currentLocale}
-  class:list={[
-    fontStyle,
-    isPost ? 'scroll-smooth' : '',
-  ]}
->
-  <Head {postTitle} {postDescription} {postSlug} />
+<html lang={Astro.currentLocale} class:list={[fontStyle, isPost ? 'scroll-smooth' : '']}>
+  <Head {postTitle} {postDescription} {postSlug} {postDates} {supportedLangs} />
   <body>
     <div
       class="mx-auto max-w-205.848 min-h-vh w-full min-h-dvh"

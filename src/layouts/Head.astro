@@ -1,7 +1,10 @@
 ---
+import type { Language } from '@/i18n/config'
 import { ClientRouter } from 'astro:transitions'
 import katexCSS from 'katex/dist/katex.min.css?url'
 import { allLocales, base, defaultLocale, themeConfig } from '@/config'
+import { langMap } from '@/i18n/config'
+import { getNextLangPath } from '@/i18n/path'
 import { ui } from '@/i18n/ui'
 import { getPageInfo } from '@/utils/page'
 
@@ -9,10 +12,12 @@ interface Props {
   postTitle?: string
   postDescription?: string
   postSlug?: string
+  postDates?: { published: Date; updated?: Date }
+  supportedLangs?: Language[]
 }
 
 // Props and Language
-const { postTitle, postDescription, postSlug } = Astro.props
+const { postTitle, postDescription, postSlug, postDates, supportedLangs = [] } = Astro.props
 const { currentLang } = getPageInfo(Astro.url.pathname)
 const currentUI = ui[currentLang as keyof typeof ui] ?? {}
 const lang = currentLang === defaultLocale ? '' : `${currentLang}/`
@@ -44,11 +49,32 @@ const siteDescription = i18nTitle ? currentUI.description : description
 // Page Metadata
 const pageTitle = postTitle ? `${postTitle} | ${siteTitle}` : `${siteTitle} - ${siteSubtitle}`
 const pageDescription = postDescription || siteDescription
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url)
+const pageLocale = langMap[currentLang][0]
+const alternateLocales = postTitle ? supportedLangs : allLocales
 const pageImage = postSlug
-  ? new URL(`${base}/og/${postSlug}.png`, Astro.url.origin)
+  ? new URL(`${base}/og/${postSlug}.png`, canonical)
   : apiflashKey
     ? `https://api.apiflash.com/v1/urltoimage?access_key=${apiflashKey}&url=${Astro.url}&format=png&width=1500&height=788&ttl=259200&wait_until=network_idle&no_tracking=true`
     : `https://api.apiflash.com/v1/urltoimage?access_key=02a837b6188f4ba0a7fd9fbeff03a83e&url=https://retypeset.radishzz.cc/${lang}&format=png&width=1500&height=788&ttl=604800&wait_until=network_idle&no_tracking=true`
+const imageAlt = postTitle || siteTitle
+const datePublished = postDates?.published.toISOString()
+const dateModified = postDates?.updated?.toISOString()
+const articleSchema =
+  postTitle &&
+  postSlug &&
+  JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    mainEntityOfPage: canonical.href,
+    headline: postTitle,
+    description: pageDescription,
+    image: pageImage.toString(),
+    inLanguage: pageLocale,
+    author: { '@type': 'Person', name: author },
+    datePublished,
+    dateModified,
+  }).replaceAll('<', '\\u003c')
 ---
 
 <head>
@@ -118,26 +144,52 @@ const pageImage = postSlug
   )}
 
   <!-- Site Links -->
-  <link rel="canonical" href={Astro.url} />
+  <link rel="canonical" href={canonical} />
+  <link rel="manifest" href={`${base}/site.webmanifest`} />
   <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
   <link rel="alternate" href={`${base}/rss.xml`} type="application/rss+xml" title="RSS Feed" />
   <link rel="alternate" href={`${base}/atom.xml`} type="application/atom+xml" title="Atom Feed" />
-  {allLocales.map((lang) => (
-    <link
-      rel="alternate"
-      href={`${Astro.url.origin}${base}${lang === defaultLocale ? '' : `/${lang}/`}`}
-      hreflang={lang === 'zh-tw' ? 'zh-TW' : lang}
-    />
-  ))}
+  {alternateLocales.length > 1 &&
+    alternateLocales.map((lang) => (
+      <link
+        rel="alternate"
+        href={
+          new URL(
+            postTitle
+              ? getNextLangPath(canonical.pathname, currentLang, lang)
+              : `${base}${lang === defaultLocale ? '/' : `/${lang}/`}`,
+            canonical,
+          )
+        }
+        hreflang={lang === 'zh-tw' ? 'zh-TW' : lang}
+      />
+    ))}
 
   <!-- Open Graph -->
   <meta property="og:type" content={postTitle ? 'article' : 'website'} />
-  <meta property="og:url" content={Astro.url} />
+  <meta property="og:url" content={canonical} />
   <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={pageDescription} />
+  <meta property="og:site_name" content={siteTitle} />
+  <meta property="og:locale" content={pageLocale.replace('-', '_')} />
   <meta property="og:image" content={pageImage} />
+  {postSlug && (
+    <>
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+    </>
+  )}
+  <meta property="og:image:alt" content={imageAlt} />
+  {datePublished && <meta property="article:published_time" content={datePublished} />}
+  {dateModified && <meta property="article:modified_time" content={dateModified} />}
   <meta name="twitter:card" content="summary_large_image" />
   {twitterID && <meta name="twitter:site" content={twitterID} />}
+  <meta name="twitter:title" content={pageTitle} />
+  <meta name="twitter:description" content={pageDescription} />
+  <meta name="twitter:image" content={pageImage} />
+  <meta name="twitter:image:alt" content={imageAlt} />
+  {articleSchema && <script is:inline type="application/ld+json" set:html={articleSchema} />}
 
   <!-- Site Verification -->
   {google && <meta name="google-site-verification" content={google} />}

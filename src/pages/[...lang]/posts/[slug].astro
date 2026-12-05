@@ -39,9 +39,8 @@ export async function getStaticPaths() {
 
     if (lang) {
       langSet.add(lang as Language)
-    }
-    else {
-      allLocales.forEach(locale => langSet.add(locale))
+    } else {
+      allLocales.forEach((locale) => langSet.add(locale))
     }
   }
 
@@ -53,18 +52,19 @@ export async function getStaticPaths() {
   }
   // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
-  return allLocales.flatMap(lang => posts
-    // Show drafts in dev mode only
-    .filter(post => import.meta.env.DEV || !post.data.draft)
-    // Match current language or universal posts
-    .filter(post => post.data.lang === lang || post.data.lang === '')
-    .map((post) => {
-      const slug = post.data.abbrlink || post.id
-      return {
-        params: { lang: getLangRouteParam(lang), slug },
-        props: { post, supportedLangs: slugToLangs[slug] },
-      }
-    }),
+  return allLocales.flatMap((lang) =>
+    posts
+      // Show drafts in dev mode only
+      .filter((post) => import.meta.env.DEV || !post.data.draft)
+      // Match current language or universal posts
+      .filter((post) => post.data.lang === lang || post.data.lang === '')
+      .map((post) => {
+        const slug = post.data.abbrlink || post.id
+        return {
+          params: { lang: getLangRouteParam(lang), slug },
+          props: { post, supportedLangs: slugToLangs[slug] },
+        }
+      }),
   )
 }
 
@@ -84,6 +84,7 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post)
   postTitle={post.data.title}
   postDescription={description}
   postSlug={post.id}
+  postDates={{ published: post.data.published, updated: post.data.updated }}
   supportedLangs={supportedLangs}
 >
   <article class="heti">
@@ -123,11 +124,8 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post)
       <div id="post-copyright" />
       <!-- Tag List -->
       {post.data.tags?.length > 0 && (
-        <div class="mt-12.6 uno-decorative-line" />
-        <TagList
-          tags={post.data.tags}
-          lang={currentLang}
-        />
+        <><div class="mt-12.6 uno-decorative-line" />
+          <TagList tags={post.data.tags} lang={currentLang} /></>
       )}
       <!-- Comment -->
       <Comment />
