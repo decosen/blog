@@ -2,4 +2,10 @@
 lang: en
 ---
 
-Retypeset is a static blog theme based on the [Astro](https://astro.build/) framework. Inspired by [Typography](https://astro-theme-typography.vercel.app/), Retypeset establishes a new visual standard and reimagines the layout of all pages, creating a reading experience reminiscent of paper books, reviving the beauty of typography. Details in every sight, elegance in every space.
+# About
+
+Hi, I’m decosen. This is my personal blog, where I write about things I notice in everyday life, what I’m learning, and what I run into at work.
+
+Sometimes I write down something I learned or how I solved a problem. Other times I just want to remember an experience. I post whenever I have something to share.
+
+You can subscribe via [RSS](/en/rss.xml) or find me on [GitHub](https://github.com/decosen).
