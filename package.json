@@ -40,7 +40,7 @@
     "markdown-it": "^15.0.3",
     "mdast-util-to-string": "^4.0.0",
     "mermaid": "^12.4.1",
-    "node-html-parser": "^9.0.10",
+    "node-html-parser": "^9.0.16",
     "reading-time": "^1.5.0",
     "rehype-katex": "^7.0.1",
     "rehype-mermaid": "^3.0.0",
@@ -49,7 +49,7 @@
     "remark-math": "^6.0.0",
     "sanitize-html": "^2.18.2",
     "sharp": "^0.35.6",
-    "twikoo": "^2.0.19",
+    "twikoo": "^2.0.20",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
@@ -75,7 +75,7 @@
     "typescript": "~6.0.3",
     "unocss": "66.13.1",
     "unocss-preset-theme": "^0.14.1",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.1"
   },
   "pnpm": {
     "overrides": {
